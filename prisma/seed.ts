@@ -1,17 +1,81 @@
-import { PrismaClient, Role } from '@prisma/client';
-import { createHash } from 'node:crypto';
+import { PrismaClient, Role, ProductStatus } from '@prisma/client';
+import { hash } from 'bcryptjs';
+
 const prisma = new PrismaClient();
 const catalog = [
- ['Sonic Air Pro Earbuds','Audio',5490,7490,'earbuds'],['Pulse Smartwatch X2','Wearables',8990,11990,'watch'],['65W GaN Fast Charger','Chargers',3290,4490,'charger'],['PowerMax 20000mAh Bank','Power',6990,8990,'powerbank'],['MagSafe Clear Case','Phone Cases',1490,1990,'case'],['Neon LED Desk Strip','Smart Home',2490,3290,'led'],['Breeze Mini Rechargeable Fan','Trending',2990,3990,'fan'],['Pocket Phone Gimbal','Camera Gear',11990,14990,'camera'],['Studio Wireless Headphones','Audio',7990,9990,'headphones'],['Smart Fitness Band 5','Wearables',3990,5490,'band'],['Dual USB-C Car Charger','Chargers',1890,2490,'carcharger'],['Slim 10000mAh Power Bank','Power',4490,5990,'powerbank-slim'],['Shockproof Armor Case','Phone Cases',1790,2390,'armor-case'],['RGB Gaming Light Bars','Smart Home',5990,7490,'lightbars'],['Turbo Pocket Fan','Trending',1990,2790,'pocketfan'],['Mini Action Camera 4K','Camera Gear',16990,21990,'actioncam'],['Bluetooth Speaker Mini','Audio',3490,4990,'speaker'],['Wireless Charging Stand','Chargers',2790,3690,'stand'],['Magnetic Ring Holder','Phone Cases',990,1490,'ring'],['USB-C Hub 6-in-1','Accessories',4990,6490,'hub'],['Selfie Ring Light','Camera Gear',1590,2190,'ringlight'],['Portable Blender Bottle','Trending',4990,6490,'blender'],['Smart Plug Wi-Fi','Smart Home',2290,2990,'smartplug'],['Braided Type-C Cable 2m','Accessories',790,1190,'cable']
+  ['Sonic Air Pro Earbuds','Audio',5490,7490,'sonic-air-pro-earbuds'],
+  ['Pulse Smartwatch X2','Wearables',8990,11990,'pulse-smartwatch-x2'],
+  ['65W GaN Fast Charger','Chargers',3290,4490,'65w-gan-fast-charger'],
+  ['PowerMax 20000mAh Bank','Power',6490,8490,'powermax-20000mah-bank'],
+  ['MagSafe Clear Case','Phone Cases',1490,1990,'magsafe-clear-case'],
+  ['Smart LED Light Strip','Smart Home',2990,3990,'smart-led-light-strip'],
+  ['Mini Bluetooth Speaker','Audio',3990,5490,'mini-bluetooth-speaker'],
+  ['Wireless Charging Stand','Chargers',4490,5990,'wireless-charging-stand'],
+  ['USB-C Hub 7-in-1','Accessories',5990,7990,'usb-c-hub-7-in-1'],
+  ['Portable Blender','Kitchen',4990,6990,'portable-blender'],
+  ['Digital Kitchen Scale','Kitchen',2490,3290,'digital-kitchen-scale'],
+  ['Rechargeable Desk Lamp','Home',3590,4790,'rechargeable-desk-lamp'],
+  ['1080p Wi-Fi Camera','Smart Home',7990,9990,'1080p-wifi-camera'],
+  ['Bluetooth Tracker Tag','Accessories',2990,3990,'bluetooth-tracker-tag'],
+  ['Foldable Phone Stand','Accessories',1290,1790,'foldable-phone-stand'],
+  ['Car Phone Mount','Accessories',1990,2790,'car-phone-mount'],
+  ['Gaming Headset','Audio',7490,9990,'gaming-headset'],
+  ['Mechanical Keyboard','Accessories',11990,14990,'mechanical-keyboard'],
+  ['Wireless Mouse','Accessories',3990,5490,'wireless-mouse'],
+  ['Smart Plug Wi-Fi','Smart Home',2490,3490,'smart-plug-wifi'],
+  ['Air Fryer Accessories Set','Kitchen',3290,4490,'air-fryer-accessories-set'],
+  ['Vacuum Travel Mug','Home',2790,3790,'vacuum-travel-mug'],
+  ['Ring Light with Tripod','Camera Gear',4990,6990,'ring-light-with-tripod'],
+  ['Tripod Selfie Stick','Camera Gear',2990,3990,'tripod-selfie-stick'],
+  ['Wireless Lavalier Mic','Camera Gear',8990,11990,'wireless-lavalier-mic'],
+  ['Screen Cleaning Kit','Accessories',990,1490,'screen-cleaning-kit'],
+  ['USB-C Cable 2m','Chargers',1290,1790,'usb-c-cable-2m'],
+  ['Multi-Port USB Charger','Chargers',3990,5490,'multi-port-usb-charger'],
+  ['Laptop Cooling Stand','Accessories',5490,7490,'laptop-cooling-stand'],
+  ['Mini Projector','Trending',24990,29990,'mini-projector'],
+  ['Smart Water Bottle','Trending',4990,6990,'smart-water-bottle'],
+  ['Portable Neck Fan','Trending',3290,4490,'portable-neck-fan'],
+  ['Digital Alarm Clock','Home',2990,3990,'digital-alarm-clock'],
+  ['Travel Adapter Universal','Chargers',2490,3490,'travel-adapter-universal'],
 ] as const;
-async function main(){
- const categories=['Audio','Wearables','Chargers','Power','Phone Cases','Smart Home','Trending','Camera Gear','Accessories'];
- const ids=new Map<string,string>();
- for(const name of categories){const c=await prisma.category.upsert({where:{slug:name.toLowerCase().replaceAll(' ','-')},update:{},create:{name,slug:name.toLowerCase().replaceAll(' ','-')}});ids.set(name,c.id)}
- for(let i=0;i<catalog.length;i++){const [name,category,price,compare,slug]=catalog[i];await prisma.product.upsert({where:{slug},update:{},create:{name,slug,description:`Meet your new everyday essential. ${name} brings thoughtful design, reliable performance and excellent value. Available with fast delivery across Pakistan.`,categoryId:ids.get(category) ?? ids.get('Accessories')!,sku:`GG-${String(i+1).padStart(4,'0')}`,price,compareAtPrice:compare,costPrice:Math.round(price*.62),images:`https://images.unsplash.com/photo-1505740420928-5e560c06d30b?auto=format&fit=crop&w=800&q=80`,rating:4.7,reviewCount:18+i,status:'ACTIVE',inventory:{create:{quantity:12+i}}}})}
- await prisma.coupon.upsert({where:{code:'GALI10'},update:{},create:{code:'GALI10',type:'PERCENT',value:10,minOrder:3000}});
- await prisma.coupon.upsert({where:{code:'WELCOME500'},update:{},create:{code:'WELCOME500',type:'FIXED',value:500,minOrder:5000}});
- await prisma.user.upsert({where:{email:'admin@gadgetgali.pk'},update:{},create:{name:'Gadget Gali Admin',email:'admin@gadgetgali.pk',passwordHash:createHash('sha256').update('ChangeMe123!').digest('hex'),role:Role.ADMIN}});
- console.log('Seeded 24 products, categories, coupons and admin account. Change the demo password before deployment.');
+
+async function main() {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error('Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters before seeding.');
+  }
+  const categories = ['Audio','Wearables','Chargers','Power','Phone Cases','Smart Home','Kitchen','Home','Accessories','Camera Gear','Trending'];
+  const ids = new Map<string, string>();
+  for (const name of categories) {
+    const slug = name.toLowerCase().replaceAll(' ', '-');
+    const category = await prisma.category.upsert({ where: { slug }, update: { name }, create: { name, slug } });
+    ids.set(name, category.id);
+  }
+  for (const [index, [name, category, price, compareAtPrice, slug]] of catalog.entries()) {
+    const product = await prisma.product.upsert({
+      where: { slug },
+      update: {},
+      create: {
+        name, slug, description: `${name} — a thoughtfully selected everyday essential. Contact us for product details and availability.`,
+        categoryId: ids.get(category)!, sku: `GG-${String(index + 1).padStart(4, '0')}`,
+        price, compareAtPrice, status: ProductStatus.ACTIVE, images: '',
+      },
+    });
+    await prisma.inventory.upsert({
+      where: { productId_variantId: { productId: product.id, variantId: null } },
+      update: {}, create: { productId: product.id, quantity: 0 },
+    });
+  }
+  const passwordHash = await hash(adminPassword, 12);
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: { passwordHash, role: Role.ADMIN },
+    create: { name: 'Gadget Gali Admin', email: adminEmail, passwordHash, role: Role.ADMIN },
+  });
+  await prisma.setting.upsert({ where: { key: 'brandMain' }, update: {}, create: { key: 'brandMain', value: '#0A1128' } });
+  await prisma.setting.upsert({ where: { key: 'brandAccent' }, update: {}, create: { key: 'brandAccent', value: '#FFB400' } });
+  console.log(`Seeded ${catalog.length} products, ${categories.length} categories, and the configured admin account. Inventory starts at zero; enter verified stock in admin before selling.`);
 }
-main().catch(e=>{console.error(e);process.exit(1)}).finally(()=>prisma.$disconnect());
+
+main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => { await prisma.$disconnect(); });

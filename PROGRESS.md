@@ -1,23 +1,12 @@
-# Gadget Gali Build Progress
+# Build Progress
 
-## Checklist
-- [ ] 1. FOUNDATION
-- [ ] 2. STOREFRONT PAGES
-- [ ] 3. CART, CHECKOUT, TRACKING
-- [ ] 4. ADMIN CORE
-- [ ] 5. ADMIN ORDERS AND SETTINGS
-- [ ] 6. SEO AND PERFORMANCE
-- [ ] 7. ADMIN AI ASSISTANT
-- [ ] 8. REVIEW AGAINST THE SPEC
-- [ ] 9. DEPLOY PREP
+Phase 1 foundation: App Router layout, Tailwind theme, PostgreSQL/Neon schema, Prisma client, environment documentation, and safe seed workflow are in place.
 
-## Decisions and assumptions
-- Repository: `rajanafarhan-code/FARHAN`, default branch `main`.
-- Existing Next.js 14 foundation will be upgraded and extended rather than replaced.
-- PostgreSQL/Neon is required for all persisted production data.
-- The first implementation pass will preserve no fake orders, reviews, scarcity, or sales metrics.
-- `npx prisma migrate deploy` will be used for production; local migrations remain available for development.
+## Remaining project phases
+- [ ] Storefront pages (catalog, category/product detail, policies and wholesale)
+- [ ] Cart, server-priced checkout, order confirmation and tracking
+- [ ] Admin dashboard, catalog, inventory and order workflows
+- [ ] Admin settings and AI assistant
+- [ ] SEO, accessibility, performance and deployment review
 
-## Next steps
-- Complete Foundation: add the App Router shell, theme, layout, PostgreSQL schema, seed data, and environment documentation.
-- Run lint and build, fix errors, commit, then mark Phase 1 complete.
+Seed data intentionally starts inventory at zero. Set a real admin password in environment variables; never deploy demo credentials.
